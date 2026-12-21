@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi des dossiers de transit – Démo Integra Solutions</title>
+<meta name="description" content="Démonstration d'une application de suivi des dossiers de dédouanement pour transitaires (Nouakchott, Nouadhibou), par Integra Solutions.">
+<style>
+
+
+:root{
+  --bg:#ffffff; --surface:#ffffff; --ink:#1f2328; --muted:#646a73; --line:#e3e5e8; --line2:#cdd1d6; --hover:#f4f5f6;
+  --accent:#00796b; --accent-d:#005a4f; --accent-l:#e3f1ef; --accent-m:#a9d4cd;
+  --bad:#b3261c; --warn:#a15c00; --ok:#3b7d4f;
+  --radius:12px; --side:244px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Roboto,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;overflow-x:hidden}
+h1,h2,h3{margin:0;line-height:1.25}
+h1{font-size:1.5rem;font-weight:400}
+h2{font-size:1rem;font-weight:500}
+a{color:var(--accent-d)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+::placeholder{color:var(--muted);opacity:1}
+.ico{width:24px;height:24px;fill:currentColor;stroke:none;flex:none}
+.ico.sm{width:20px;height:20px}
+.ico.lg{width:48px;height:48px}
+
+/* mise en page */
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+.side{background:#fff;border-right:1px solid var(--line);padding:20px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:8px}
+.logo{display:flex;gap:12px;align-items:center;padding:0 8px 16px;font-weight:500;font-size:.94rem;line-height:1.25}
+.logo-mark{width:40px;height:40px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:14px;padding:0 14px;height:44px;border-radius:22px;color:var(--ink);text-decoration:none;font-weight:500;font-size:.94rem}
+.nav a:hover{background:var(--hover)}
+.nav a.active{background:var(--accent-l);color:var(--accent-d)}
+.nav .cnt{margin-left:auto;color:var(--muted);font-size:.84rem;font-weight:500}
+.nav a.active .cnt{color:var(--accent-d)}
+.side-foot{margin-top:auto;padding:0 12px 4px}
+.demo-badge{display:inline-block;border:1px solid var(--line2);border-radius:6px;padding:2px 8px;font-size:.72rem;color:var(--muted);white-space:nowrap;background:#fff}
+.main{padding:32px 40px 24px;min-width:0}
+.wrap{max-width:1140px;margin:0 auto}
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.topbar h1{flex:1;min-width:0}
+.mobile-brand{display:none}
+.bottom-nav{display:none}
+
+/* composants */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;min-width:0}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.card-h .sub{color:var(--muted);font-size:.86rem}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));margin-bottom:16px}
+.kpi{display:block;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 24px 16px 16px;text-align:left}
+.kpi[data-go]{cursor:pointer}
+.kpi[data-go]:hover{background:var(--hover)}
+.kpi .l{color:var(--muted);font-size:.84rem}
+.kpi .v{font-size:1.6rem;font-weight:400;margin-top:4px;line-height:1.2}
+.kpi .s{color:var(--muted);font-size:.8rem;margin-top:2px}
+.kpis3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+a.btn{text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line2);background:#fff;color:var(--ink);border-radius:20px;padding:0 18px;font-weight:500;min-height:40px;font-size:.92rem}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-d);border-color:var(--accent-d)}
+.btn.text{border-color:transparent;background:transparent;color:var(--accent-d);padding:0 12px}
+.btn.text:hover{background:var(--accent-l)}
+.btn.danger,.btn.text.danger{color:var(--bad)}
+.btn.text.danger:hover{background:#fdecea}
+.btn.block{width:100%;min-height:48px;font-size:1rem}
+.btn.sm{padding:0 12px;min-height:32px;font-size:.86rem;border-radius:16px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.fab{display:none}
+.badge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:1px 8px;font-size:.8rem;white-space:nowrap;color:var(--muted);background:#fff}
+.b-out,.b-exp,.b-30{color:var(--ink)}
+.b-out:before,.b-exp:before,.b-30:before{content:"";width:8px;height:8px;border-radius:50%;flex:none}
+.b-out:before,.b-exp:before{background:var(--bad)}
+.b-30:before{background:#d96b00}
+.badges{display:flex;gap:5px;flex-wrap:wrap}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.8rem;color:var(--muted)}
+.inp{border:1px solid var(--line2);border-radius:8px;padding:8px 12px;background:#fff;min-height:40px;width:100%;min-width:0}
+.inp:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+.search{position:relative;flex:1;min-width:200px}
+.search .ico{position:absolute;left:12px;top:8px;color:var(--muted);pointer-events:none}
+.search .inp{padding-left:48px}
+.search.big .inp{min-height:48px;border-radius:24px;font-size:1rem;background:var(--hover);border-color:transparent}
+.search.big .ico{top:12px}
+.search.big .inp:focus{background:#fff;border-color:var(--accent)}
+.count{margin-left:auto;align-self:center}
+.bad{color:var(--bad)!important}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.seg button{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:0 14px;min-height:36px;font-size:.88rem;font-weight:500}
+.seg button:hover{background:var(--hover)}
+.seg button.on{background:var(--accent-l);color:var(--accent-d);border-color:var(--accent-l)}
+.muted{color:var(--muted)}
+.small{font-size:.84rem}
+.right{text-align:right}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{text-align:center;color:var(--muted);padding:32px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.empty .ico{color:var(--line2)}
+
+/* tableaux */
+table.rt{width:100%;border-collapse:collapse}
+.rt th{text-align:left;font-size:.8rem;font-weight:500;color:var(--muted);padding:8px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rt td{padding:16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rt tbody tr:last-child td{border-bottom:0}
+.rt tbody tr:hover{background:var(--hover)}
+.rt .pn{font-weight:500}
+.rt .ps{color:var(--muted);font-size:.82rem}
+.rt .acts{display:flex;gap:4px;justify-content:flex-end;flex-wrap:nowrap}
+.rt .acts .btn{white-space:nowrap}
+.rt .th-r,.rt td.right{text-align:right}
+
+/* graphique */
+.chart{width:100%}
+.chart svg{display:block;width:100%;height:auto}
+.chart .bar{fill:var(--accent-m);cursor:pointer}
+.chart .bar.today{fill:var(--accent)}
+.chart .bar:hover,.chart .bar.sel{fill:var(--accent-d)}
+.chart-info{font-size:.88rem;color:var(--muted);min-height:24px;margin-bottom:6px}
+.chart-info b{color:var(--ink);font-weight:500}
+.top-list{display:flex;flex-direction:column;gap:14px}
+.top-row .t{display:flex;justify-content:space-between;gap:10px;font-size:.9rem}
+.top-row .t b{font-weight:500}
+.bar-bg{height:6px;background:var(--hover);border-radius:99px;margin-top:6px;overflow:hidden}
+.bar-fg{height:100%;background:var(--accent);border-radius:99px}
+.alerts{display:flex;flex-direction:column}
+.al{display:flex;gap:14px;padding:12px 4px;border:0;border-bottom:1px solid var(--line);align-items:center;width:100%;background:none;text-align:left}
+.al:last-child{border-bottom:0}
+.al:hover{background:var(--hover)}
+.al .ai{flex:none;display:grid;place-items:center}
+.al .ai.bad{color:var(--bad)}
+.al .ai.warn{color:#c26a00}
+.al .ai.mute{color:var(--muted)}
+.al .tx{flex:1;min-width:0}
+.al .tx b{display:block;font-weight:500;font-size:.92rem}
+.al .tx span{color:var(--muted);font-size:.82rem}
+
+/* modales et notifications */
+.overlay{position:fixed;inset:0;background:rgba(31,35,40,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:760px;max-height:92vh;overflow:auto;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.modal.narrow{max-width:460px}
+.modal-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+.modal-b{padding:18px 20px}
+.modal-f{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form .full{grid-column:1/-1}
+.err{color:var(--bad);font-size:.88rem}
+.modal-b .err:not(:empty){position:sticky;top:68px;z-index:2;background:#fdecea;border:1px solid #f3c6c1;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.inp.invalid{border-color:var(--bad);outline:2px solid #fdecea}
+.x{border:0;background:transparent;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;color:var(--muted)}
+.x:hover{background:var(--hover)}
+.toasts{position:fixed;left:24px;bottom:24px;display:flex;flex-direction:column;gap:8px;z-index:80;width:max-content;max-width:calc(100vw - 48px)}
+.toast{background:#2b2f33;color:#fff;padding:11px 16px;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.25);font-size:.9rem}
+.toast.err{background:#8c1d18}
+
+/* pied de page */
+.foot{margin-top:40px;padding:16px 0 8px;border-top:1px solid var(--line);display:flex;gap:12px 16px;justify-content:space-between;flex-wrap:wrap;align-items:center;font-size:.84rem;color:var(--muted);overflow-wrap:anywhere}
+.foot a{color:var(--muted)}
+.foot a:hover{color:var(--accent-d)}
+
+@media (max-width:1100px){.two{grid-template-columns:minmax(0,1fr)}.pos{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .app{display:block}
+  .side{display:none}
+  .main{padding:14px 16px 96px}
+  .mobile-brand{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-bottom:16px}
+  .mobile-brand .logo{padding:0}
+  .mobile-brand .demo-badge{margin-left:auto}
+  .bottom-nav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:40;padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+  .bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--muted);font-size:.66rem;font-weight:500;padding:4px 0;position:relative;min-width:0}
+  .bottom-nav a .ico{width:22px;height:22px;padding:0}
+  .bottom-nav a.active{color:var(--accent-d)}
+  .bottom-nav a.active .ico{background:var(--accent-l);border-radius:12px;width:44px;height:26px;padding:3px 11px;box-sizing:border-box}
+  .bottom-nav .cnt{position:absolute;top:0;right:calc(50% - 24px);background:var(--accent);color:#fff;border-radius:99px;font-size:.62rem;padding:0 5px;line-height:16px;font-weight:500}
+  .bottom-nav a{min-height:56px;justify-content:center}
+  h1{font-size:1.35rem}
+  .hide-m{display:none!important}
+  .fab{display:inline-flex;align-items:center;gap:8px;position:fixed;right:16px;bottom:88px;z-index:45;background:var(--accent);color:#fff;text-decoration:none;font-weight:500;height:56px;padding:0 24px 0 16px;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.28)}
+  body[data-route="caisse"] .fab{display:none}
+  .main{padding-bottom:160px}
+  .kpis,.kpis3{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpis3 .kpi:last-child:nth-child(odd){grid-column:1/-1}
+  .kpi{padding:16px}
+  .kpi .v{font-size:1.25rem}
+  .card{padding:16px}
+  .form{grid-template-columns:minmax(0,1fr)}
+  .toasts{left:16px;right:16px;bottom:160px;width:auto;max-width:none}
+  .btn{min-height:48px}
+  .btn.sm{min-height:44px}
+  .seg button{min-height:44px}
+  .inp{min-height:48px}
+  .qty button{width:48px;height:48px}
+  .qty input{height:48px;width:56px}
+  .x{width:48px;height:48px}
+  .prod-btn{min-height:64px}
+  .sale summary{min-height:56px}
+  .sale summary{grid-template-columns:1fr auto;gap:2px 10px}
+  .sale summary .c3,.sale summary .c4{grid-column:1/-1}
+  /* tableaux -> cartes */
+  table.rt,.rt tbody,.rt tr,.rt td{display:block;width:100%}
+  .rt thead{display:none}
+  .rt tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:6px 14px;background:#fff}
+  .rt td{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;text-align:right}
+  .rt tbody tr:last-child td{border-bottom:1px solid var(--line)}
+  .rt td:last-child,.rt tbody tr:last-child td:last-child{border-bottom:0}
+  .rt td:before{content:attr(data-label);color:var(--muted);font-size:.78rem;text-align:left;flex:none}
+  .rt td.first{display:block;text-align:left}
+  .rt td.first:before{display:none}
+  .rt td.act{justify-content:flex-end}
+  .rt td.act:before{display:none}
+  .rt .badges{justify-content:flex-end}
+  .rt tbody tr:hover{background:#fff}
+}
+@media print{.side,.bottom-nav,.btn{display:none!important}}
+
+/* ===== gestion scolaire ===== */
+button.fab{border:0;cursor:pointer;font:inherit}
+.b-ok:before{content:"";width:8px;height:8px;border-radius:50%;flex:none;background:var(--ok)}
+.b-ok,.b-late{color:var(--ink)}
+.b-late:before{content:"";width:8px;height:8px;border-radius:50%;flex:none;background:var(--bad)}
+.b-soon:before{content:"";width:8px;height:8px;border-radius:50%;flex:none;background:#d96b00}
+.b-soon{color:var(--ink)}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+.row2 .field{flex:1;min-width:150px}
+.sumline{display:flex;gap:8px 24px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted);font-size:.9rem}
+.sumline b{color:var(--ink);font-weight:500}
+.call-btns{display:flex;gap:6px}
+.call-btns button{min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line2);background:#fff;border-radius:8px;font-weight:500;font-size:.86rem}
+.call-btns button:hover{background:var(--hover)}
+.call-btns button.on[data-v="P"]{background:var(--accent-l);color:var(--accent-d);border-color:var(--accent-l)}
+.call-btns button.on[data-v="A"]{background:#fdecea;color:var(--bad);border-color:#f3c6c1}
+.call-btns button.on[data-v="R"]{background:#fff1de;color:var(--warn);border-color:#f3dcb8}
+.gin{width:110px;text-align:center}
+.list>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);min-height:48px}
+.list>div:last-child{border-bottom:0}
+.list .l{min-width:0}
+.list .l span{display:block;color:var(--muted);font-size:.82rem}
+.modal h3{font-size:.9rem;font-weight:500;margin:20px 0 4px;color:var(--muted)}
+.modal h3:first-child{margin-top:0}
+.modes{display:flex;gap:8px}
+.modes button{flex:1;min-height:44px;border:1px solid var(--line2);background:#fff;border-radius:8px;font-weight:500}
+.modes button.on{background:var(--accent-l);color:var(--accent-d);border-color:var(--accent-l)}
+.pager{display:flex;gap:4px;align-items:center}
+.pager .x{border:1px solid var(--line2);border-radius:8px}
+.mrow{display:flex;flex-direction:column;gap:2px}
+.printonly{display:none}
+/* feuille imprimable (bulletin, reçu) */
+.sheet{overflow-wrap:anywhere;background:#fff;color:#000;border:1px solid var(--line2);border-radius:4px;padding:20px 22px;max-width:794px;margin:0 auto;font-size:13px;line-height:1.35}
+.sheet h2{font-size:18px;font-weight:600;margin:0}
+.sheet .sh-head{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:12px}
+.sheet .sh-head .r{text-align:right}
+.sheet .sh-info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;margin-bottom:12px}
+.sheet .sh-info>div{min-width:0}
+.sheet table{width:100%;border-collapse:collapse;margin-bottom:12px}
+.sheet th,.sheet td{border:1px solid #777;padding:5px 8px;text-align:left}
+.sheet th{background:#eee;font-weight:600}
+.sheet td.c,.sheet th.c{text-align:center}
+.sheet .sh-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.sheet .sh-sum div{border:1px solid #777;padding:6px 8px}
+.sheet .sh-sum b{display:block;font-size:15px}
+.sheet .sh-app{border:1px solid #777;padding:8px;min-height:54px;margin-bottom:14px}
+.sheet .sh-sign{display:flex;justify-content:space-between;gap:20px}
+.sheet .sh-sign div{flex:1;border-top:1px solid #000;padding-top:4px;margin-top:46px;text-align:center}
+.sheet.receipt{max-width:520px;font-size:14px}
+.sheet.receipt .kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed #999}
+.sheet.receipt .tot{font-size:20px;font-weight:600}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[readonly]{background:var(--hover)}
+body[data-corrupt="1"] .fab{display:none!important}
+body[data-route="dashboard"] .fab,body[data-route="impayes"] .fab,body[data-route="classe"] .fab,body[data-route="bulletins"] .fab,body[data-route="frais"] .fab{display:none}
+@media (max-width:900px){
+  .foot a{display:inline-flex;align-items:center;min-height:44px}
+  .row2 .field{min-width:100%}
+  .call-btns{width:100%}
+  .call-btns button{flex:1}
+  .gin{width:100%}
+  .rt td.act .acts{flex-wrap:wrap}
+  .modes button{min-height:48px}
+  .sheet{padding:14px 12px;font-size:12px}
+  .sheet .sh-sum{grid-template-columns:repeat(2,1fr)}
+  .sheet .sh-info{grid-template-columns:1fr}
+}
+@page{size:A4;margin:12mm}
+@media print{
+  html,body{background:#fff!important}
+  body>*:not(#printRoot){display:none!important}
+  #printRoot{display:block!important}
+  #printRoot .sheet{border:0;border-radius:0;padding:0;max-width:none;margin:0;font-size:11pt;line-height:1.3}
+  #printRoot .sheet h2{font-size:16pt}
+  #printRoot .sheet th,#printRoot .sheet td{padding:4pt 6pt}
+  #printRoot .sheet .sh-sum b{font-size:13pt}
+  #printRoot .sheet,#printRoot .sheet table,#printRoot .sheet tr{break-inside:avoid;page-break-inside:avoid}
+  #printRoot .sheet.receipt{font-size:12pt}
+  #printRoot .sheet .sh-sum{grid-template-columns:repeat(4,1fr)}
+  #printRoot .sheet .sh-info{grid-template-columns:1fr 1fr}
+  #printRoot .sheet th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* ===== vue client : aucune navigation ni compteur interne ===== */
+body[data-client="1"] .side,body[data-client="1"] .bottom-nav,body[data-client="1"] .fab{display:none!important}
+body[data-client="1"] .app{display:block}
+body[data-client="1"] .main{padding-bottom:24px}
+body[data-client="1"] .mobile-brand{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-bottom:16px}
+body[data-client="1"] .mobile-brand .logo{padding:0}
+body[data-client="1"] .mobile-brand .demo-badge{margin-left:auto}
+
+/* ===== suivi de dossiers de transit ===== */
+.info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 20px;margin:0}
+.info dt{color:var(--muted);font-size:.8rem}
+.info dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.info .full{grid-column:1/-1}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.frise{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.frise li{position:relative;text-align:center;padding:0 4px}
+.frise .dot{width:32px;height:32px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;border:2px solid var(--line2);background:#fff;color:var(--muted);position:relative;z-index:1;font-size:.8rem;font-weight:500}
+.frise .dot .ico{width:20px;height:20px}
+.frise li:not(:first-child):before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:2px;background:var(--line2)}
+.frise li.done:not(:first-child):before{background:var(--accent)}
+.frise li.done .dot{background:var(--accent);border-color:var(--accent);color:#fff}
+.frise li.next .dot{border-color:var(--accent);color:var(--accent-d)}
+.frise li.next.late .dot{border-color:var(--bad);color:var(--bad)}
+.frise .t{font-size:.84rem;font-weight:500;overflow-wrap:anywhere}
+.frise .d{font-size:.78rem;color:var(--muted)}
+.frise .d.bad{color:var(--bad)!important}
+.frise .act{margin-top:8px}
+.frise.v{grid-template-columns:minmax(0,1fr)}
+.frise.v li{text-align:left;padding:0 0 18px 48px;min-height:50px}
+.frise.v li:last-child{padding-bottom:0}
+.frise.v .dot{position:absolute;left:0;top:0;margin:0}
+.frise.v li:before,.frise.v li:not(:first-child):before{display:block;left:15px;top:32px;width:2px;height:calc(100% - 32px);background:var(--line2)}
+.frise.v li.done:not(:first-child):before{background:var(--line2)}
+.frise.v li.nxt:before,.frise.v li.nxt:not(:first-child):before{background:var(--accent)}
+.frise.v li:last-child:before{display:none}
+.docrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);min-height:56px}
+.docrow:last-child{border-bottom:0}
+.docrow .l{min-width:0}
+.docrow .l span{display:block;color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
+.docrow .st{display:flex;align-items:center;gap:8px;flex:none}
+.feerow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.feerow.tot{border-bottom:0;font-weight:500;font-size:1.05rem}
+.feerow .n{white-space:nowrap}
+.cols{display:grid;gap:16px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);margin-top:16px}
+.cols>.card{align-self:start}
+.two.even,.cols.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.login{max-width:460px;margin:0 auto}
+.login .form{grid-template-columns:minmax(0,1fr)}
+.hint{background:var(--hover);border-radius:8px;padding:10px 12px;font-size:.86rem;color:var(--muted);margin-top:14px}
+.hint b{color:var(--ink);font-weight:500}
+.cl-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:16px}
+.cl-state{font-size:1.25rem;font-weight:400;margin:4px 0 0}
+.preview-tag{display:inline-block;border:1px dashed var(--line2);border-radius:6px;padding:2px 8px;font-size:.72rem;color:var(--muted)}
+.tabs-sp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+body[data-corrupt="1"] .fab{display:none!important}
+body:not([data-route="dossiers"]) .fab{display:none!important}
+.list2 .docrow .acts{display:flex;gap:4px}
+@media (max-width:1100px){.info{grid-template-columns:repeat(2,minmax(0,1fr))}.cols,.cols.even,.two.even{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .bottom-nav{grid-template-columns:repeat(4,1fr)}
+  .bottom-nav a{font-size:.7rem}
+  .frise.rsp{grid-template-columns:minmax(0,1fr)}
+  .frise.rsp li{text-align:left;padding:0 0 18px 48px;min-height:50px}
+  .frise.rsp li:last-child{padding-bottom:0}
+  .frise.rsp .dot{position:absolute;left:0;top:0;margin:0}
+  .frise.rsp li:before,.frise.rsp li:not(:first-child):before{display:block;left:15px;top:32px;width:2px;height:calc(100% - 32px);background:var(--line2)}
+  .frise.rsp li.done:not(:first-child):before{background:var(--line2)}
+  .frise.rsp li.nxt:before,.frise.rsp li.nxt:not(:first-child):before{background:var(--accent)}
+  .frise.rsp li:last-child:before{display:none}
+  .info{gap:12px 16px}
+  .docrow{flex-wrap:wrap}
+  .docrow .st{width:100%;justify-content:space-between}
+  .feerow .n{font-size:.95rem}
+  .modal{max-height:94vh}
+  .rt td a{display:inline-flex;align-items:center;min-height:44px}
+}
+@media (max-width:420px){.info{grid-template-columns:minmax(0,1fr)}}
+/* cartes jusqu'à 1280 px : le tableau (7 colonnes) a besoin d'environ 860 px de large dans le cadre */
+@media (max-width:1280px) and (min-width:901px){
+  table.rt,.rt tbody,.rt tr,.rt td{display:block;width:100%}
+  .rt thead{display:none}
+  .rt tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:6px 14px;background:#fff}
+  .rt td{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;text-align:right}
+  .rt tbody tr:last-child td{border-bottom:1px solid var(--line)}
+  .rt td:last-child,.rt tbody tr:last-child td:last-child{border-bottom:0}
+  .rt td:before{content:attr(data-label);color:var(--muted);font-size:.78rem;text-align:left;flex:none}
+  .rt td.first{display:block;text-align:left}
+  .rt td.first:before{display:none}
+  .rt td.act{justify-content:flex-end}
+  .rt td.act:before{display:none}
+  .rt tbody tr:hover{background:#fff}
+  .rt td a{display:inline-flex;align-items:center;min-height:44px}
+}
+</style>
+</head>
+<body>
+
+<!-- Icônes : Material Symbols (Outlined, poids 400), Google, licence Apache 2.0 ; i-ship et i-pin : tracés simples ajoutés pour la démo -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-dashboard" viewBox="0 -960 960 960"><path d="M510-570v-270h330v270H510ZM120-450v-390h330v390H120Zm390 330v-390h330v390H510Zm-390 0v-270h330v270H120Zm60-390h210v-270H180v270Zm390 330h210v-270H570v270Zm0-450h210v-150H570v150ZM180-180h210v-150H180v150Zm210-330Zm180-120Zm0 180ZM390-330Z"/></symbol>
+    <symbol id="i-receipt_long" viewBox="0 -960 960 960"><path d="M222-80q-43.75 0-74.37-30.63Q117-141.25 117-185v-125h127v-570l59.8 60 59.8-60 59.8 60 59.8-60 59.8 60 60-60 60 60 60-60 60 60 60-60v695q0 43.75-30.62 74.37Q781.75-80 738-80H222Zm516-60q20 0 32.5-12.5T783-185v-595H304v470h389v125q0 20 12.5 32.5T738-140ZM357-622v-60h240v60H357Zm0 134v-60h240v60H357Zm333-134q-12 0-21-9t-9-21q0-12 9-21t21-9q12 0 21 9t9 21q0 12-9 21t-21 9Zm0 129q-12 0-21-9t-9-21q0-12 9-21t21-9q12 0 21 9t9 21q0 12-9 21t-21 9ZM221-140h412v-110H177v65q0 20 12.65 32.5T221-140Zm-44 0v-110 110Z"/></symbol>
+    <symbol id="i-search" viewBox="0 -960 960 960"><path d="M796-121 533-384q-30 26-70 40.5T378-329q-108 0-183-75t-75-181q0-106 75-181t182-75q106 0 180.5 75T632-585q0 43-14 83t-42 75l264 262-44 44ZM377-389q81 0 138-57.5T572-585q0-81-57-138.5T377-781q-82 0-139.5 57.5T180-585q0 81 57.5 138.5T377-389Z"/></symbol>
+    <symbol id="i-close" viewBox="0 -960 960 960"><path d="m249-207-42-42 231-231-231-231 42-42 231 231 231-231 42 42-231 231 231 231-42 42-231-231-231 231Z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 -960 960 960"><path d="M480-160q-133 0-226.5-93.5T160-480q0-133 93.5-226.5T480-800q85 0 149 34.5T740-671v-129h60v254H546v-60h168q-38-60-97-97t-137-37q-109 0-184.5 75.5T220-480q0 109 75.5 184.5T480-220q83 0 152-47.5T728-393h62q-29 105-115 169t-195 64Z"/></symbol>
+    <symbol id="i-check_circle" viewBox="0 -960 960 960"><path d="m421-298 283-283-46-45-237 237-120-120-45 45 165 166Zm59 218q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Zm0-60q142 0 241-99.5T820-480q0-142-99-241t-241-99q-141 0-240.5 99T140-480q0 141 99.5 240.5T480-140Zm0-340Z"/></symbol>
+    <symbol id="i-print" viewBox="0 -960 960 960"><path d="M658-648v-132H302v132h-60v-192h476v192h-60Zm-518 60h680-680Zm599 95q12 0 21-9t9-21q0-12-9-21t-21-9q-12 0-21 9t-9 21q0 12 9 21t21 9Zm-81 313v-192H302v192h356Zm60 60H242v-176H80v-246q0-45.05 30.5-75.53Q141-648 186-648h588q45.05 0 75.53 30.47Q880-587.05 880-542v246H718v176Zm102-236v-186.21Q820-562 806.78-575q-13.23-13-32.78-13H186q-19.55 0-32.77 13.22Q140-561.55 140-542v186h102v-76h476v76h102Z"/></symbol>
+    <symbol id="i-edit" viewBox="0 -960 960 960"><path d="M180-180h44l472-471-44-44-472 471v44Zm-60 60v-128l575-574q8-8 19-12.5t23-4.5q11 0 22 4.5t20 12.5l44 44q9 9 13 20t4 22q0 11-4.5 22.5T823-694L248-120H120Zm659-617-41-41 41 41Zm-105 64-22-22 44 44-22-22Z"/></symbol>
+    <symbol id="i-chevron_left" viewBox="0 -960 960 960"><path d="M561-240 320-481l241-241 43 43-198 198 198 198-43 43Z"/></symbol>
+    <symbol id="i-chevron_right" viewBox="0 -960 960 960"><path d="M530-481 332-679l43-43 241 241-241 241-43-43 198-198Z"/></symbol>
+    <symbol id="i-warning" viewBox="0 -960 960 960"><path d="m40-120 440-760 440 760H40Zm104-60h672L480-760 144-180Zm361.5-65.68q8.5-8.67 8.5-21.5 0-12.82-8.68-21.32-8.67-8.5-21.5-8.5-12.82 0-21.32 8.68-8.5 8.67-8.5 21.5 0 12.82 8.68 21.32 8.67 8.5 21.5 8.5 12.82 0 21.32-8.68ZM454-348h60v-224h-60v224Zm26-122Z"/></symbol>
+    <symbol id="i-description" viewBox="0 -960 960 960"><path d="M319-250h322v-60H319v60Zm0-170h322v-60H319v60ZM220-80q-24 0-42-18t-18-42v-680q0-24 18-42t42-18h361l219 219v521q0 24-18 42t-42 18H220Zm331-554v-186H220v680h520v-494H551ZM220-820v186-186 680-680Z"/></symbol>
+    <symbol id="i-schedule" viewBox="0 -960 960 960"><path d="m627-287 45-45-159-160v-201h-60v225l174 181ZM480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-82 31.5-155t86-127.5Q252-817 325-848.5T480-880q82 0 155 31.5t127.5 86Q817-708 848.5-635T880-480q0 82-31.5 155t-86 127.5Q708-143 635-111.5T480-80Zm0-400Zm0 340q140 0 240-100t100-240q0-140-100-240T480-820q-140 0-240 100T140-480q0 140 100 240t240 100Z"/></symbol>
+    <symbol id="i-inventory_2" viewBox="0 -960 960 960"><path d="M180-80q-24.75 0-42.37-17.63Q120-115.25 120-140v-483q-17-6-28.5-21.39T80-680v-140q0-24.75 17.63-42.38Q115.25-880 140-880h680q24.75 0 42.38 17.62Q880-844.75 880-820v140q0 20.22-11.5 35.61T840-623v483q0 24.75-17.62 42.37Q804.75-80 780-80H180Zm0-540v480h600v-480H180Zm-40-60h680v-140H140v140Zm220 260h240v-60H360v60Zm120 40Z"/></symbol>
+    <symbol id="i-add" viewBox="0 -960 960 960"><path d="M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z"/></symbol>
+    <symbol id="i-event_busy" viewBox="0 -960 960 960"><path d="m381-218-43-43 100-99-100-99 43-43 99 100 99-100 43 43-100 99 100 99-43 43-99-100-99 100ZM180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-60h65v60h340v-60h65v60h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Zm0-490h600v-130H180v130Zm0 0v-130 130Z"/></symbol>
+    <symbol id="i-payments" viewBox="0 -960 960 960"><path d="M540-420q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM220-280q-24.75 0-42.37-17.63Q160-315.25 160-340v-400q0-24.75 17.63-42.38Q195.25-800 220-800h640q24.75 0 42.38 17.62Q920-764.75 920-740v400q0 24.75-17.62 42.37Q884.75-280 860-280H220Zm100-60h440q0-42 29-71t71-29v-200q-42 0-71-29t-29-71H320q0 42-29 71t-71 29v200q42 0 71 29t29 71Zm480 180H100q-24.75 0-42.37-17.63Q40-195.25 40-220v-460h60v460h700v60ZM220-340v-400 400Z"/></symbol>
+    <symbol id="i-check" viewBox="0 -960 960 960"><path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/></symbol>
+    <symbol id="i-arrow_back" viewBox="0 -960 960 960"><path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 -960 960 960"><path d="M480-480q33 0 56.5-23.5T560-560q0-33-23.5-56.5T480-640q-33 0-56.5 23.5T400-560q0 33 23.5 56.5T480-480Zm0 400Q319-217 239.5-334.5T160-552q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 100-79.5 217.5T480-80Z"/></symbol>
+    <symbol id="i-ship" viewBox="0 -960 960 960"><path d="M100-360h760L760-160H200L100-360Zm160-60v-180h140v-120h160v120h140v180H260Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="side" id="side">
+    <div class="logo"><span class="logo-mark"><svg class="ico"><use href="#i-ship"/></svg></span><span>Transit de démonstration</span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot"><span class="demo-badge">Démo — données fictives</span></div>
+  </aside>
+  <main class="main">
+    <div class="mobile-brand">
+      <div class="logo"><span class="logo-mark"><svg class="ico"><use href="#i-ship"/></svg></span><span>Transit de démonstration</span></div>
+      <span class="demo-badge">Démo — données fictives</span>
+    </div>
+    <div class="wrap">
+      <div id="view"></div>
+      <footer class="foot">
+        <span>Integra Solutions · <a href="mailto:cheikhsidielymohamedyahya@gmail.com">cheikhsidielymohamedyahya@gmail.com</a> · <a href="tel:+22236658616">+222 36 65 86 16</a></span>
+        <button class="btn sm text" data-act="reset"><svg class="ico sm"><use href="#i-refresh"/></svg>Réinitialiser</button>
+      </footer>
+    </div>
+  </main>
+</div>
+<button class="fab" id="fab" data-act="newdos"><svg class="ico"><use href="#i-add"/></svg>Dossier</button>
+<nav class="bottom-nav" id="bnav"></nav>
+<div id="modalRoot"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="printRoot" class="printonly"></div>
+
+<script>
+"use strict";
+/* ============ Utilitaires ============ */
+const LS_KEY = "integra.transit.demo.v1";
+const DAY = 86400000;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const today0 = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const iso = d => d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+const parseISO = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmtDate = s => { const [y,m,d] = s.split("-"); return d + "/" + m + "/" + y; };
+const fmtNum = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const fmtMRU = n => fmtNum(n) + " MRU";
+const icon = (n, cls = "") => '<svg class="ico ' + cls + '"><use href="#i-' + n + '"/></svg>';
+const empty = (ic, msg) => '<div class="empty">' + icon(ic, "lg") + "<div>" + msg + "</div></div>";
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const key = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, "");
+const daysLbl = n => n + " j";
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const dateOk = x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) && iso(parseISO(x)) === x;
+
+/* ============ Référentiels (génériques, illustratifs) ============ */
+const PORTS = ["Nouakchott", "Nouadhibou"];
+// étapes : [clé, libellé, délai habituel en jours après l'étape précédente]
+const ST = [["arr","Arrivée du navire",0],["doc","Documents reçus",3],["dec","Déclaration déposée",2],["dro","Droits payés",3],["ins","Inspection",3],["bae","Bon à enlever",1],["liv","Livraison",2]];
+const STATE = ["Navire attendu","Navire arrivé","Documents reçus","Déclaration déposée","Droits payés","Inspection faite","Bon à enlever délivré"];
+const DOCS = [["bl","Connaissement (BL)","connaissement.pdf"],["fac","Facture commerciale","facture-commerciale.pdf"],["col","Liste de colisage","liste-de-colisage.pdf"],["ori","Certificat d'origine","certificat-origine.pdf"],["san","Certificat sanitaire ou phytosanitaire","certificat-sanitaire.pdf"],["ass","Attestation d'assurance","attestation-assurance.pdf"]];
+const DK = DOCS.map(d => d[0]);
+const docLabel = k => (DOCS.find(d => d[0] === k) || [0, k])[1];
+const BASE_REQ = ["bl", "fac", "col", "ori"];
+const MARCH = [["Riz en sacs",["san"]],["Sucre",["san"]],["Huile alimentaire",["san"]],["Farine de blé",["san"]],["Pièces détachées automobiles",[]],["Pneus",[]],["Matériel électrique",["ass"]],["Carrelage",[]],["Groupe électrogène",["ass"]],["Textiles et vêtements",[]],["Matériel informatique",["ass"]]];
+const reqFor = name => BASE_REQ.concat((MARCH.find(m => m[0] === name) || [0, []])[1]);
+const FEES = [["dro","Droits et taxes (illustratif)","Débours"],["por","Frais portuaires","Débours"],["man","Manutention","Prestation"],["tra","Transport","Prestation"],["hon","Honoraires du transitaire","Prestation"]];
+const CLIENTS = ["Importateur Alpha","Négoce Bravo","Établissements Charlie","Distribution Delta","Commerce Écho","Import-Export Foxtrot","Matériaux Golf","Grossiste Hôtel"];
+const NAVIRES = ["MV Démo Atlantique","MV Démo Sahel","MV Démo Océan","MV Démo Cap","MV Démo Horizon"];
+const PAYMODES = ["Virement bancaire", "Chèque", "Espèces", "Paiement mobile"];
+const INV_DELAY = 15;
+
+/* conteneur : format ISO 6346 (4 lettres dont la dernière U/J/Z, 6 chiffres, 1 chiffre de contrôle) */
+const LV = (() => { const m = {}; let v = 10; for (const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") { if (v % 11 === 0) v++; m[c] = v++; } return m; })();
+function isoCheck(c10) { let s = 0; for (let i = 0; i < 10; i++) { const ch = c10[i], v = /[A-Z]/.test(ch) ? LV[ch] : +ch; s += v * Math.pow(2, i); } return (s % 11) % 10; }
+const contOk = c => /^[A-Z]{3}[UJZ]\d{7}$/.test(c) && isoCheck(c.slice(0, 10)) === +c[10];
+const fmtCont = c => /^[A-Z]{4}\d{7}$/.test(c) ? c.slice(0, 4) + " " + c.slice(4, 10) + " " + c[10] : c;
+
+/* ============ Données de démo ============ */
+function makeDemo() {
+  const R = rng(20261221), ri = (a, b) => a + Math.floor(R() * (b - a + 1));
+  const t0 = today0(), TI = iso(t0);
+  // [client, marchandise, port, intervalles entre étapes, jours depuis la dernière étape (négatif = navire attendu), documents manquants, facture, délai de paiement]
+  const SPEC = [
+    [0,0,0,[2,2,3,2,1,1],30,[],"payee",8],
+    [1,3,1,[3,2,3,4,1,2],24,[],"impayee"],
+    [2,4,0,[2,1,2,3,1,1],12,[],"emise"],
+    [3,5,1,[4,3,4,3,1,2],40,[],"payee",11],
+    [4,1,0,[2,2,3,2,1,1],9,[],"emise"],
+    [5,6,1,[3,3,5,3,2,1],18,[],"impayee"],
+    [0,2,0,[2,2,3,3,1],1,[],null],
+    [1,7,1,[3,2,2,2,1],1,[],null],
+    [2,8,0,[2,2,3,3],0,[],null],
+    [3,9,0,[3,2,3],5,[],null],
+    [4,10,1,[2,2],2,[],null],
+    [5,3,0,[3,1],1,[],null],
+    [6,4,1,[4],1,[],null],
+    [7,5,0,[],5,["ori","col"],null],
+    [6,10,1,[],1,["fac"],null],
+    [2,1,0,null,-5,["fac","col","ori","san"],null],
+    [7,6,1,null,-12,["col","ori"],null],
+    [3,0,0,[],9,["san","ori"],null]
+  ];
+  const owners = ["DMOU", "TDEU", "FICU", "EXMU"];
+  const list = SPEC.map((sp, n) => {
+    const [c, m, p, g, idle, miss, invk, pd] = sp;
+    const done = g ? g.length + 1 : 0, st = new Array(7).fill(null);
+    if (done) { let d = addDays(t0, -idle); st[done - 1] = iso(d); for (let i = done - 1; i > 0; i--) { d = addDays(d, -g[i - 1]); st[i - 1] = iso(d); } }
+    const arr = done ? st[0] : iso(addDays(t0, -idle));
+    const req = reqFor(MARCH[m][0]), docs = {};
+    req.forEach((k, i) => {
+      if (miss.includes(k)) return;
+      let dd = addDays(done ? parseISO(st[0]) : t0, done ? i % 3 : -(1 + i % 3));
+      if (done >= 2 && dd > parseISO(st[1])) dd = parseISO(st[1]);
+      if (dd > t0) dd = t0;
+      docs[k] = { d: iso(dd), f: DOCS[DK.indexOf(k)][2] };
+    });
+    const c10 = owners[n % owners.length].slice(0, 3) + "U" + String(ri(100000, 999999));
+    const cont = c10 + isoCheck(c10);
+    const fees = { dro: ri(80, 1200) * 1000, por: ri(12, 55) * 1000, man: ri(8, 40) * 1000, tra: ri(10, 60) * 1000, hon: ri(15, 70) * 1000 };
+    // un frais n'existe qu'une fois son étape atteinte (droits payés, manutention après le bon à enlever, etc.)
+    const need = { por: 1, hon: 3, dro: 4, man: 6, tra: 7 };
+    Object.keys(need).forEach(k => { if (done < need[k]) fees[k] = 0; });
+    let inv = null;
+    if (invk) {
+      const issue = addDays(parseISO(st[6]), 1), dt = issue > t0 ? t0 : issue;
+      inv = { no: "", date: iso(dt), due: iso(addDays(dt, INV_DELAY)), paid: null, mode: "" };
+      if (invk === "payee") { inv.paid = iso(addDays(dt, pd)); inv.mode = PAYMODES[n % 4]; }
+    }
+    return { id: "", cont, bl: "BL-" + (20260100 + 37 * n + ri(1, 30)), client: CLIENTS[c], navire: NAVIRES[n % NAVIRES.length], port: PORTS[p], march: MARCH[m][0], arr, code: String(ri(1000, 9999)), st, req, docs, fees, inv };
+  });
+  list.sort((a, b) => a.arr < b.arr ? -1 : a.arr > b.arr ? 1 : 0);
+  const seq = { dos: 1, inv: 1 };
+  list.forEach(d => { d.id = "TD-" + TI.slice(0, 4) + "-" + String(seq.dos++).padStart(3, "0"); });
+  list.filter(d => d.inv).sort((a, b) => a.inv.date < b.inv.date ? -1 : 1).forEach(d => { d.inv.no = "F-" + TI.slice(0, 4) + "-" + String(seq.inv++).padStart(4, "0"); });
+  return { v: 1, anchor: TI, dossiers: list, seq };
+}
+
+/* ============ Persistance (avec gestion des données corrompues) ============ */
+let S = null, memFallback = null, corrupt = false;
+function validDossier(d) {
+  const str = x => typeof x === "string" && x.length > 0 && x.length < 200, num = x => typeof x === "number" && isFinite(x) && x >= 0 && x < 1e10;
+  if (!d || typeof d !== "object") return false;
+  if (!["id", "cont", "bl", "client", "navire", "march", "code"].every(k => str(d[k]))) return false;
+  if (!PORTS.includes(d.port) || !dateOk(d.arr)) return false;
+  if (!Array.isArray(d.st) || d.st.length !== 7 || !d.st.every(x => x === null || dateOk(x))) return false;
+  let seenNull = false; for (const x of d.st) { if (x === null) seenNull = true; else if (seenNull) return false; }
+  if (!Array.isArray(d.req) || !d.req.every(k => DK.includes(k))) return false;
+  if (!d.docs || typeof d.docs !== "object" || Array.isArray(d.docs)) return false;
+  for (const k of Object.keys(d.docs)) { const x = d.docs[k]; if (!d.req.includes(k) || !x || !dateOk(x.d) || !str(x.f)) return false; }
+  if (!d.fees || typeof d.fees !== "object" || !FEES.every(f => num(d.fees[f[0]]))) return false;
+  if (d.inv !== null) { const i = d.inv; if (!i || typeof i !== "object" || !str(i.no) || !dateOk(i.date) || !dateOk(i.due) || !(i.paid === null || dateOk(i.paid)) || typeof i.mode !== "string") return false; }
+  return true;
+}
+function validState(d) {
+  if (!d || typeof d !== "object" || d.v !== 1 || !Array.isArray(d.dossiers) || !d.seq || typeof d.seq !== "object") return false;
+  if (d.anchor !== undefined && !dateOk(d.anchor)) return false;
+  if (!(Number.isInteger(d.seq.dos) && Number.isInteger(d.seq.inv))) return false;
+  const ids = new Set();
+  return d.dossiers.every(x => { if (!validDossier(x) || ids.has(x.id)) return false; ids.add(x.id); return true; });
+}
+function loadState() {
+  let raw = null;
+  try { raw = localStorage.getItem(LS_KEY); } catch (e) { /* stockage indisponible */ }
+  if (raw) {
+    try { const d = JSON.parse(raw); if (validState(d)) return d.anchor ? { st: "ok", d } : { st: "none" }; /* ancien jeu sans date de référence : régénéré */ } catch (e) { /* JSON invalide */ }
+    return { st: "corrupt" };
+  }
+  return memFallback ? { st: "ok", d: memFallback } : { st: "none" };
+}
+/* Les dates des dossiers sont relatives au jour d'ouverture : à chaque chargement, tout le jeu est décalé du nombre de jours écoulés
+   depuis la dernière ouverture (date de référence « anchor »). Le nombre de retards reste donc stable, quel que soit le jour de présentation. */
+function rebase(s) {
+  const n = Math.round((today0() - parseISO(s.anchor)) / DAY);
+  if (!n) return false;
+  const sh = x => x == null ? x : iso(addDays(parseISO(x), n));
+  s.dossiers.forEach(d => {
+    d.arr = sh(d.arr); d.st = d.st.map(sh);
+    Object.keys(d.docs).forEach(k => { d.docs[k].d = sh(d.docs[k].d); });
+    if (d.inv) { d.inv.date = sh(d.inv.date); d.inv.due = sh(d.inv.due); d.inv.paid = sh(d.inv.paid); }
+  });
+  s.anchor = iso(today0());
+  return true;
+}
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { memFallback = S; } }
+function init() {
+  const r = loadState();
+  if (r.st === "ok") { S = r.d; if (rebase(S)) save(); }
+  else { S = makeDemo(); if (r.st === "corrupt") corrupt = true; else save(); }
+}
+
+/* ============ Logique métier ============ */
+const byId = id => S.dossiers.find(d => d.id === id);
+const cur = d => d.st.filter(Boolean).length;
+const isDone = d => cur(d) === 7;
+const stateOf = d => isDone(d) ? "Livré" : STATE[cur(d)];
+const dueOf = d => { const c = cur(d); return c === 0 ? parseISO(d.arr) : addDays(parseISO(d.st[c - 1]), ST[c][2]); };
+const lateOf = d => isDone(d) ? 0 : Math.max(0, Math.round((today0() - dueOf(d)) / DAY));
+const missing = d => d.req.filter(k => !d.docs[k]);
+const total = d => FEES.reduce((a, f) => a + d.fees[f[0]], 0);
+const invLate = d => !!(d.inv && !d.inv.paid && parseISO(d.inv.due) < today0());
+const invLateDays = d => Math.round((today0() - parseISO(d.inv.due)) / DAY);
+const invStatus = d => !d.inv ? "none" : d.inv.paid ? "paid" : invLate(d) ? "late" : "open";
+const INV_LBL = { none: "Non émise", paid: "Payée", late: "Échue", open: "Émise" };
+const invBadge = d => { const s = invStatus(d); return '<span class="badge ' + ({ paid: "b-ok", late: "b-late", open: "", none: "" }[s]) + '">' + INV_LBL[s] + "</span>"; };
+const INV_FROM = 4; // la facture se prépare à partir de l'étape « Droits payés »
+const canInvoice = d => !d.inv && cur(d) >= INV_FROM;
+const active = () => S.dossiers.filter(d => !isDone(d));
+function money() {
+  let fact = 0, enc = 0, lateAmt = 0, lateN = 0;
+  S.dossiers.forEach(d => { if (!d.inv) return; const t = total(d); fact += t; if (d.inv.paid) enc += t; else if (invLate(d)) { lateAmt += t; lateN++; } });
+  return { fact, enc, imp: fact - enc, lateAmt, lateN };
+}
+const nextInvNo = () => "F-" + new Date().getFullYear() + "-" + String(S.seq.inv).padStart(4, "0");
+const nextDosId = () => "TD-" + new Date().getFullYear() + "-" + String(S.seq.dos).padStart(3, "0");
+
+/* ============ Navigation ============ */
+const ROUTES = [["dashboard", "Tableau de bord", "dashboard"], ["dossiers", "Dossiers", "inventory_2"], ["factures", "Facturation", "receipt_long"], ["suivi", "Suivi client", "pin"]];
+const LOCK_KEY = "integra.transit.demo.lock";
+const ui = { dQ: "", dPort: "", dSt: "", dStage: "", fSt: "", sNo: "", sCode: "", sRes: null, sFail: 0, sLock: 0, cl: false, sFrom: "" };
+/* essais erronés et blocage conservés au rechargement (démo : pas de vraie sécurité, voir README) */
+function lockLoad() { try { const o = JSON.parse(localStorage.getItem(LOCK_KEY) || "null"); if (o && Number.isFinite(o.f) && Number.isFinite(o.l)) { ui.sFail = Math.max(0, Math.min(5, o.f)); ui.sLock = o.l; } } catch (e) { /* ignoré */ } }
+function lockSave() { try { localStorage.setItem(LOCK_KEY, JSON.stringify({ f: ui.sFail, l: ui.sLock })); } catch (e) { /* ignoré */ } }
+let route = "dashboard", param = "";
+function navCounts() {
+  if (corrupt) return {};
+  return { dossiers: active().filter(d => lateOf(d) > 0).length, factures: money().lateN };
+}
+function renderNav() {
+  if (route === "suivi") { $("#nav").innerHTML = ""; $("#bnav").innerHTML = ""; return; } // vue client : aucune navigation interne
+  const c = navCounts(), cr = route === "dossier" ? "dossiers" : route;
+  const html = b => ROUTES.map(([k, l, i]) =>
+    '<a href="#/' + k + '" class="' + (cr === k ? "active" : "") + '"' + (cr === k ? ' aria-current="page"' : "") + ">" + icon(i) + "<span>" + (b && k === "dashboard" ? "Accueil" : b && k === "suivi" ? "Client" : l) + "</span>" + (c[k] ? '<span class="cnt">' + c[k] + "</span>" : "") + "</a>").join("");
+  $("#nav").innerHTML = html(false);
+  $("#bnav").innerHTML = html(true);
+}
+function go() {
+  const p = (location.hash || "").replace(/^#\//, "").split("/");
+  route = ["dashboard", "dossiers", "dossier", "factures", "suivi"].includes(p[0]) ? p[0] : "dashboard";
+  try { param = p[1] ? decodeURIComponent(p[1]) : ""; } catch (e) { param = ""; }
+  // vue client verrouillée : on ne quitte la page de suivi que par « Quitter la vue client »
+  if (ui.cl && route !== "suivi") { route = "suivi"; param = ""; try { history.replaceState(null, "", "#/suivi"); } catch (e) { /* ignoré */ } }
+  if (route === "suivi") ui.cl = true;
+  render();
+  window.scrollTo(0, 0);
+}
+function renderProblem(title, msg) {
+  $("#view").innerHTML = '<div class="card" role="alert" style="max-width:480px;margin:32px auto;text-align:center"><h1>' + title + '</h1><p class="muted">' + msg + '</p><button class="btn primary" data-act="hardreset">' + icon("refresh", "sm") + "Réinitialiser les données de démo</button></div>";
+}
+function render() {
+  document.body.dataset.route = route;
+  document.body.dataset.corrupt = corrupt ? "1" : "0";
+  document.body.dataset.client = route === "suivi" ? "1" : "0";
+  const rb = $("[data-act=reset]"); if (rb) rb.style.display = route === "suivi" ? "none" : "";
+  renderNav();
+  if (corrupt) return renderProblem("Données illisibles", "Réinitialisez pour repartir sur les données de démo.");
+  try {
+    $("#view").innerHTML = ({ dashboard: viewDashboard, dossiers: viewDossiers, dossier: viewDossier, factures: viewFactures, suivi: viewSuivi })[route]();
+    const after = { dossiers: updateDossiers, factures: updateFactures }[route];
+    if (after) after();
+  } catch (e) {
+    renderProblem("Affichage impossible", "Réinitialisez les données de démo.");
+  }
+}
+function header(title, actions) { return '<div class="topbar"><h1>' + title + "</h1>" + (actions || "") + "</div>"; }
+
+/* ============ Composants ============ */
+const stageBadge = d => '<span class="badge">' + esc(stateOf(d)) + "</span>";
+function statusBadge(d) {
+  if (isDone(d)) return '<span class="badge b-ok">Livré</span>';
+  const l = lateOf(d);
+  return l > 0 ? '<span class="badge b-late">Retard ' + daysLbl(l) + "</span>" : '<span class="badge b-ok">Dans les délais</span>';
+}
+const docBadge = d => { const m = missing(d).length; return m ? '<span class="badge b-soon">' + m + " manquant" + (m > 1 ? "s" : "") + "</span>" : '<span class="badge b-ok">Complets</span>'; };
+const docCount = d => (d.req.length - missing(d).length) + " / " + d.req.length;
+const nextLbl = d => isDone(d) ? "" : cur(d) === 0 ? ST[0][1] : ST[cur(d)][1];
+const K = (l, v, s, go) => '<div class="kpi" role="link" tabindex="0" data-go="' + go + '"><div class="l">' + l + '</div><div class="v">' + v + "</div>" + (s ? '<div class="s">' + s + "</div>" : "") + "</div>";
+const alertRow = (ic, cls, t, s, go) => '<button class="al" data-go="' + esc(go) + '"><span class="ai ' + cls + '">' + icon(ic) + '</span><span class="tx"><b>' + t + "</b><span>" + s + "</span></span>" + icon("chevron_right", "sm") + "</button>";
+
+/* ============ Tableau de bord ============ */
+function viewDashboard() {
+  const act = active(), late = act.filter(d => lateOf(d) > 0).sort((a, b) => lateOf(b) - lateOf(a));
+  const mis = act.filter(d => missing(d).length), nMis = mis.reduce((a, d) => a + missing(d).length, 0);
+  const m = money(), counts = STATE.map((_, i) => act.filter(d => cur(d) === i).length), mx = Math.max(1, ...counts);
+  const stageRows = STATE.map((l, i) => '<button class="top-row al" style="display:block" data-go="dossiers" data-stage="' + i + '"><div class="t"><span>' + esc(l) + '</span><b>' + counts[i] + '</b></div><div class="bar-bg"><div class="bar-fg" style="width:' + Math.round(counts[i] / mx * 100) + '%"></div></div></button>').join("");
+  const lateList = late.length ? '<div class="alerts">' + late.slice(0, 5).map(d => alertRow("event_busy", "bad", esc(d.id) + " · " + esc(d.client), "À faire : " + esc(nextLbl(d)) + " — retard " + daysLbl(lateOf(d)), "dossier/" + d.id)).join("") + "</div>" : empty("check_circle", "Aucun dossier en retard");
+  const misList = mis.length ? '<div class="alerts">' + mis.sort((a, b) => missing(b).length - missing(a).length).slice(0, 5).map(d => alertRow("description", "warn", esc(d.id) + " · " + esc(d.client), esc(missing(d).map(docLabel).join(", ")), "dossier/" + d.id)).join("") + "</div>" : empty("check_circle", "Aucun document manquant");
+  const unp = S.dossiers.filter(d => invLate(d)).sort((a, b) => invLateDays(b) - invLateDays(a));
+  const unpList = unp.length ? '<div class="alerts">' + unp.slice(0, 5).map(d => alertRow("money_off", "bad", esc(d.inv.no) + " · " + esc(d.client), "Échue depuis " + daysLbl(invLateDays(d)) + " — " + fmtMRU(total(d)), "dossier/" + d.id)).join("") + "</div>" : empty("check_circle", "Aucune facture échue");
+  return header("Tableau de bord", '<button class="btn primary hide-m" data-act="newdos">' + icon("add", "sm") + "Nouveau dossier</button>") +
+    '<div class="grid kpis3" style="margin-bottom:16px">' +
+      K("Dossiers en cours", act.length, S.dossiers.length - act.length + " livrés", "dossiers") +
+      K("En retard", late.length, "délai habituel dépassé", "dossiers") +
+      K("Documents manquants", nMis, "sur " + mis.length + " dossier" + (mis.length > 1 ? "s" : ""), "dossiers") +
+      K("Facturé", fmtMRU(m.fact), "", "factures") +
+      K("Encaissé", fmtMRU(m.enc), "", "factures") +
+      K("Impayé", fmtMRU(m.imp), "dont " + fmtMRU(m.lateAmt) + " échu", "factures") +
+    "</div>" +
+    '<div class="grid two">' +
+      '<div class="card"><div class="card-h"><h2>Dossiers en cours par étape</h2></div><div class="top-list">' + stageRows + "</div></div>" +
+      '<div class="card"><div class="card-h"><h2>Dossiers en retard</h2></div>' + lateList + "</div>" +
+    "</div>" +
+    '<div class="grid two even" style="margin-top:16px">' +
+      '<div class="card"><div class="card-h"><h2>Documents manquants</h2></div>' + misList + "</div>" +
+      '<div class="card"><div class="card-h"><h2>Factures échues</h2></div>' + unpList + "</div>" +
+    "</div>";
+}
+
+/* ============ Liste des dossiers ============ */
+function viewDossiers() {
+  return header("Dossiers", '<button class="btn primary hide-m" data-act="newdos">' + icon("add", "sm") + "Nouveau dossier</button>") +
+    '<div class="card"><div class="filters">' +
+      '<div class="search"><svg class="ico"><use href="#i-search"/></svg><input class="inp" id="dQ" type="search" placeholder="Dossier, conteneur, BL, client" aria-label="Rechercher" value="' + esc(ui.dQ) + '" autocomplete="off"></div>' +
+      '<select class="inp" id="dPort" style="width:auto" aria-label="Port"><option value="">Tous les ports</option>' + PORTS.map(p => '<option' + (ui.dPort === p ? " selected" : "") + ">" + p + "</option>").join("") + "</select>" +
+      '<select class="inp" id="dSt" style="width:auto" aria-label="Statut">' + [["", "Tous les statuts"], ["act", "En cours"], ["late", "En retard"], ["miss", "Documents manquants"], ["done", "Livrés"]].map(o => '<option value="' + o[0] + '"' + (ui.dSt === o[0] ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select>" +
+      '<select class="inp" id="dStage" style="width:auto" aria-label="Étape"><option value="">Toutes les étapes</option>' + STATE.map((l, i) => '<option value="' + i + '"' + (ui.dStage === String(i) ? " selected" : "") + ">" + l + "</option>").join("") + "</select>" +
+      '<span class="count muted small" id="dCount"></span></div><div id="dList"></div></div>';
+}
+function filteredDossiers() {
+  const q = norm(ui.dQ.trim()), qk = key(ui.dQ);
+  return S.dossiers.filter(d => {
+    if (ui.dPort && d.port !== ui.dPort) return false;
+    if (ui.dStage !== "" && (isDone(d) || cur(d) !== +ui.dStage)) return false;
+    if (ui.dSt === "act" && isDone(d)) return false;
+    if (ui.dSt === "done" && !isDone(d)) return false;
+    if (ui.dSt === "late" && lateOf(d) === 0) return false;
+    if (ui.dSt === "miss" && !(missing(d).length && !isDone(d))) return false;
+    if (q && !(norm(d.id + " " + d.client + " " + d.bl + " " + d.march).includes(q) || (qk && (key(d.cont).includes(qk) || key(d.id).includes(qk))))) return false;
+    return true;
+  }).sort((a, b) => lateOf(b) - lateOf(a) || (a.id < b.id ? 1 : -1));
+}
+function updateDossiers() {
+  const l = filteredDossiers();
+  $("#dCount").textContent = l.length + " dossier" + (l.length > 1 ? "s" : "");
+  $("#dList").innerHTML = l.length ? '<table class="rt"><thead><tr><th>Dossier</th><th>Conteneur</th><th>Port</th><th>Étape</th><th>Statut</th><th>Documents</th><th></th></tr></thead><tbody>' +
+    l.map(d => '<tr><td class="first"><div class="pn"><a href="#/dossier/' + esc(d.id) + '">' + esc(d.id) + '</a></div><div class="ps">' + esc(d.client) + "</div></td>" +
+      '<td data-label="Conteneur"><span class="mono">' + esc(fmtCont(d.cont)) + '</span><div class="ps">' + esc(d.march) + "</div></td>" +
+      '<td data-label="Port">' + esc(d.port) + "</td>" +
+      '<td data-label="Étape">' + stageBadge(d) + "</td>" +
+      '<td data-label="Statut">' + statusBadge(d) + "</td>" +
+      '<td data-label="Documents">' + (isDone(d) ? '<span class="muted">' + docCount(d) + "</span>" : docBadge(d)) + "</td>" +
+      '<td class="act"><div class="acts"><button class="btn sm text" data-go="dossier/' + esc(d.id) + '">Ouvrir' + icon("chevron_right", "sm") + "</button></div></td></tr>").join("") + "</tbody></table>"
+    : empty("search", "Aucun dossier");
+}
+
+/* ============ Fiche dossier ============ */
+function friseHTML(d, vertical, client) {
+  const c = cur(d), lt = lateOf(d);
+  return '<ol class="frise ' + (vertical ? "v" : "rsp") + '">' + ST.map((s, i) => {
+    const done = i < c, nxt = i === c;
+    let sub = done ? fmtDate(d.st[i]) : "";
+    if (nxt) sub = client ? (lt > 0 ? "En cours de traitement" : (i === 0 ? "Prévue le " : "Prévue avant le ") + fmtDate(iso(dueOf(d)))) : (i === 0 ? "Prévue le " : "Avant le ") + fmtDate(iso(dueOf(d)));
+    let act = "";
+    if (nxt && !client) act = '<div class="act"><button class="btn sm primary" data-act="stage" data-id="' + esc(d.id) + '">Marquer faite</button></div>';
+    return '<li class="' + (done ? "done " : "") + (nxt ? "next " + (lt > 0 && !client ? "late " : "") : "") + (i + 1 < c ? "nxt" : "") + '"' + (nxt ? ' aria-current="step"' : "") + '><div class="dot">' + (done ? icon("check") : i + 1) + '</div><div><div class="t">' + esc(s[1]) + '</div><div class="d' + (nxt && lt > 0 && !client ? " bad" : "") + '">' + sub + (nxt && lt > 0 && !client ? " — retard " + daysLbl(lt) : "") + "</div>" + act + "</div></li>";
+  }).join("") + "</ol>";
+}
+function viewDossier() {
+  const d = byId(param);
+  if (!d) return header("Dossier introuvable") + '<div class="card">' + empty("search", "Ce dossier n'existe pas.") + '<div style="text-align:center"><button class="btn" data-go="dossiers">' + icon("arrow_back", "sm") + "Retour aux dossiers</button></div></div>";
+  const m = missing(d), c = cur(d);
+  const dl = (t, v) => "<div><dt>" + t + "</dt><dd>" + v + "</dd></div>";
+  const docRows = d.req.map(k => { const x = d.docs[k];
+    return '<div class="docrow"><div class="l"><b>' + esc(docLabel(k)) + "</b><span>" + (x ? esc(x.f) + " · reçu le " + fmtDate(x.d) : "Non reçu") + '</span></div><div class="st">' +
+      (x ? '<span class="badge b-ok">Reçu</span>' + (c < 2 ? '<button class="btn sm text danger" data-act="undoc" data-id="' + esc(d.id) + '" data-k="' + k + '">Retirer</button>' : "") : '<span class="badge b-soon">Manquant</span><button class="btn sm" data-act="adddoc" data-id="' + esc(d.id) + '" data-k="' + k + '">' + icon("add", "sm") + "Ajouter</button>") + "</div></div>"; }).join("");
+  const feeRows = FEES.map(f => '<div class="feerow"><span>' + f[1] + ' <span class="muted small">' + f[2] + '</span></span><span class="num n">' + fmtMRU(d.fees[f[0]]) + "</span></div>").join("");
+  const s = invStatus(d);
+  let invHtml = '<div class="sumline"><span>Statut : ' + invBadge(d) + "</span></div>", invBtns = "";
+  if (d.inv) {
+    invHtml += '<div class="sumline"><span>N° <b>' + esc(d.inv.no) + "</b></span><span>Émise le <b>" + fmtDate(d.inv.date) + "</b></span><span>Échéance <b>" + fmtDate(d.inv.due) + "</b></span>" + (d.inv.paid ? "<span>Payée le <b>" + fmtDate(d.inv.paid) + "</b> · " + esc(d.inv.mode) + "</span>" : "") + "</div>";
+    invBtns = '<button class="btn" data-act="invoice" data-id="' + esc(d.id) + '">' + icon("print", "sm") + "Facture</button>" + (d.inv.paid ? '<button class="btn" data-act="receipt" data-id="' + esc(d.id) + '">' + icon("receipt_long", "sm") + "Reçu</button>" : '<button class="btn primary" data-act="paid" data-id="' + esc(d.id) + '">' + icon("payments", "sm") + "Encaisser</button>");
+  } else if (canInvoice(d)) invBtns = '<button class="btn primary" data-act="emit" data-id="' + esc(d.id) + '">' + icon("receipt_long", "sm") + "Émettre la facture</button>";
+  else invHtml += '<p class="muted small" style="margin:0 0 12px">La facture peut être émise à partir de l&#39;étape « ' + esc(ST[INV_FROM - 1][1]) + " ». Les frais sont saisis au fil du dossier.</p>";
+  return '<div class="topbar"><button class="btn text" data-go="dossiers">' + icon("arrow_back", "sm") + "Dossiers</button></div>" +
+    '<div class="topbar" style="margin-top:-12px"><h1>' + esc(d.id) + "</h1>" + statusBadge(d) + (m.length && !isDone(d) ? docBadge(d) : "") + '<button class="btn" data-act="asclient" data-id="' + esc(d.id) + '">' + icon("pin", "sm") + "Voir comme le client</button></div>" +
+    '<div class="card"><dl class="info">' + dl("Client", esc(d.client)) + dl("Conteneur", '<span class="mono">' + esc(fmtCont(d.cont)) + "</span>") + dl("Connaissement (BL)", esc(d.bl)) + dl("Navire", esc(d.navire)) +
+      dl("Port", esc(d.port)) + dl("Marchandise", esc(d.march)) + dl(c ? "Arrivée" : "Arrivée prévue", fmtDate(c ? d.st[0] : d.arr)) + dl("Code de suivi client", '<span class="mono">' + esc(d.code) + "</span>") + "</dl></div>" +
+    '<div class="cols"><div class="card"><div class="card-h"><h2>Étapes</h2>' + (c > 0 ? '<button class="btn sm text" data-act="unstage" data-id="' + esc(d.id) + '">Annuler la dernière étape</button>' : "") + "</div>" + friseHTML(d, true, false) + "</div>" +
+    '<div class="card"><div class="card-h"><h2>Documents</h2><span class="sub">' + docCount(d) + " reçus</span></div>" + docRows + "</div></div>" +
+    '<div class="cols even"><div class="card"><div class="card-h"><h2>Frais</h2>' + (d.inv ? '<span class="sub">Verrouillés par la facture</span>' : '<button class="btn sm" data-act="fees" data-id="' + esc(d.id) + '">' + icon("edit", "sm") + "Modifier</button>") + "</div>" + feeRows + '<div class="feerow tot"><span>Total</span><span class="num n">' + fmtMRU(total(d)) + "</span></div></div>" +
+    '<div class="card"><div class="card-h"><h2>Facture au client</h2></div>' + invHtml + '<div class="tabs-sp">' + invBtns + "</div></div></div>";
+}
+
+/* ============ Facturation ============ */
+const FSEG = [["", "Toutes"], ["todo", "À émettre"], ["unpaid", "Non payées"], ["late", "Échues"], ["paid", "Payées"]];
+function viewFactures() {
+  const m = money();
+  return header("Facturation") +
+    '<div class="grid kpis3" style="margin-bottom:16px">' + K("Facturé", fmtMRU(m.fact), "", "factures") + K("Encaissé", fmtMRU(m.enc), "", "factures") + K("Impayé", fmtMRU(m.imp), "dont " + fmtMRU(m.lateAmt) + " échu", "factures") + "</div>" +
+    '<div class="card"><div class="seg" id="fSeg">' + FSEG.map(s => '<button data-fseg="' + s[0] + '" class="' + (ui.fSt === s[0] ? "on" : "") + '">' + s[1] + "</button>").join("") + '</div><div class="sumline" id="fSum"></div><div id="fList"></div></div>';
+}
+function updateFactures() {
+  $("#fSeg").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.fseg === ui.fSt));
+  const l = S.dossiers.filter(d => ui.fSt === "todo" ? canInvoice(d) : ui.fSt === "unpaid" ? !!d.inv && !d.inv.paid : ui.fSt ? invStatus(d) === ui.fSt : !!d.inv)
+    .sort((a, b) => (a.inv && b.inv ? (a.inv.date < b.inv.date ? 1 : -1) : a.id < b.id ? 1 : -1));
+  const sum = l.reduce((a, d) => a + total(d), 0);
+  $("#fSum").innerHTML = l.length ? "<span><b>" + l.length + "</b> facture" + (l.length > 1 ? "s" : "") + (ui.fSt === "todo" ? " à émettre" : "") + "</span><span>Total <b>" + fmtMRU(sum) + "</b></span>" : "";
+  $("#fList").innerHTML = l.length ? '<table class="rt"><thead><tr><th>Facture</th><th>Dossier</th><th>Échéance</th><th class="th-r">Montant</th><th>Statut</th><th></th></tr></thead><tbody>' +
+    l.map(d => '<tr><td class="first"><div class="pn">' + (d.inv ? esc(d.inv.no) : "—") + '</div><div class="ps">' + (d.inv ? "Émise le " + fmtDate(d.inv.date) : "Non émise") + "</div></td>" +
+      '<td data-label="Dossier"><a href="#/dossier/' + esc(d.id) + '">' + esc(d.id) + '</a><div class="ps">' + esc(d.client) + "</div></td>" +
+      '<td data-label="Échéance">' + (d.inv ? fmtDate(d.inv.due) + (invLate(d) ? '<div class="ps bad">' + daysLbl(invLateDays(d)) + " de retard</div>" : "") : "—") + "</td>" +
+      '<td data-label="Montant" class="right num">' + fmtMRU(total(d)) + "</td>" +
+      '<td data-label="Statut">' + invBadge(d) + "</td>" +
+      '<td class="act"><div class="acts">' + (d.inv ? '<button class="btn sm" data-act="invoice" data-id="' + esc(d.id) + '">' + icon("print", "sm") + "Facture</button>" + (d.inv.paid ? "" : '<button class="btn sm primary" data-act="paid" data-id="' + esc(d.id) + '">Encaisser</button>') : '<button class="btn sm primary" data-act="emit" data-id="' + esc(d.id) + '">Émettre</button>') + "</div></td></tr>").join("") + "</tbody></table>"
+    : empty("receipt_long", "Aucune facture");
+}
+function invoiceHTML(d) {
+  const i = d.inv;
+  return '<div class="sheet"><div class="sh-head"><div><h2>Transit de démonstration</h2><div>Transitaire fictif · Nouakchott, Mauritanie</div></div><div class="r"><h2>Facture ' + esc(i.no) + "</h2><div>Date : " + fmtDate(i.date) + "</div><div>Échéance : " + fmtDate(i.due) + "</div></div></div>" +
+    '<div class="sh-info"><div><b>Client :</b> ' + esc(d.client) + "</div><div><b>Dossier :</b> " + esc(d.id) + "</div><div><b>Conteneur :</b> " + esc(fmtCont(d.cont)) + "</div><div><b>BL :</b> " + esc(d.bl) + "</div><div><b>Navire :</b> " + esc(d.navire) + "</div><div><b>Port :</b> " + esc(d.port) + "</div><div><b>Marchandise :</b> " + esc(d.march) + "</div><div><b>Arrivée :</b> " + fmtDate(d.st[0] || d.arr) + "</div></div>" +
+    '<table><thead><tr><th>Désignation</th><th>Nature</th><th class="c">Montant (MRU)</th></tr></thead><tbody>' + FEES.map(f => "<tr><td>" + f[1] + "</td><td>" + f[2] + '</td><td class="c">' + fmtNum(d.fees[f[0]]) + "</td></tr>").join("") + '<tr><th colspan="2">Total à payer</th><th class="c">' + fmtMRU(total(d)) + "</th></tr></tbody></table>" +
+    '<div class="sh-app">' + (i.paid ? "Payée le " + fmtDate(i.paid) + " — " + esc(i.mode) + "." : "À régler avant le " + fmtDate(i.due) + ".") + '<br><span style="font-size:11px">Document de démonstration : montants illustratifs, sans valeur comptable ni douanière.</span></div>' +
+    '<div class="sh-sign"><div>Le transitaire</div><div>Le client</div></div></div>';
+}
+function receiptHTML(d) {
+  const i = d.inv, kv = (a, b) => '<div class="kv"><span>' + a + "</span><b>" + b + "</b></div>";
+  return '<div class="sheet receipt"><div class="sh-head"><div><h2>Transit de démonstration</h2><div>Nouakchott, Mauritanie</div></div><div class="r"><h2>Reçu</h2><div>N° R-' + esc(i.no.slice(2)) + "</div></div></div>" +
+    kv("Reçu de", esc(d.client)) + kv("Dossier", esc(d.id)) + kv("Conteneur", esc(fmtCont(d.cont))) + kv("Facture", esc(i.no)) + kv("Date", fmtDate(i.paid)) + kv("Mode de paiement", esc(i.mode)) +
+    '<div class="kv tot"><span>Montant reçu</span><span>' + fmtMRU(total(d)) + '</span></div><p style="font-size:11px">Document de démonstration, sans valeur comptable.</p><div class="sh-sign"><div>Cachet et signature</div></div></div>';
+}
+function printDoc(html) { $("#printRoot").innerHTML = html; window.print(); }
+window.addEventListener("afterprint", () => { const r = $("#printRoot"); if (r) r.innerHTML = ""; });
+
+/* ============ Suivi client (vue simplifiée, sans données internes) ============ */
+function viewSuivi() {
+  const d = ui.sRes ? byId(ui.sRes) : null;
+  if (!d) {
+    return '<div class="topbar"><h1>Suivi de votre marchandise</h1><span class="preview-tag">Vue client simulée</span><button class="btn" data-act="cquit">' + icon("arrow_back", "sm") + "Quitter la vue client</button></div>" +
+      '<div class="card login"><form id="sForm" novalidate><div class="form">' +
+      '<div class="field"><label for="sNo">Numéro de dossier ou de conteneur</label><input class="inp" id="sNo" autocomplete="off" placeholder="TD-2026-001 ou ABCU 123456 7" value="' + esc(ui.sNo) + '"></div>' +
+      '<div class="field"><label for="sCode">Code de suivi</label><input class="inp" id="sCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 chiffres" value="' + esc(ui.sCode) + '"></div>' +
+      '</div><div class="err" id="sErr" role="alert" style="margin:12px 0 0"></div><button class="btn primary block" type="submit" style="margin-top:14px">' + icon("search", "sm") + "Suivre ma marchandise</button></form>" +
+      '<div class="hint">Le numéro de dossier et le code de suivi vous sont communiqués par votre transitaire.</div></div>';
+  }
+  const m = missing(d), lt = lateOf(d), s = invStatus(d);
+  const invLine = s === "none" ? "" : s === "paid" ? "Facture réglée. Merci." : s === "late" ? "Facture échue depuis le " + fmtDate(d.inv.due) + " : merci de procéder au règlement." : "Facture à régler avant le " + fmtDate(d.inv.due) + ".";
+  const since = cur(d) > 0 && !isDone(d) ? '<div class="muted small">Étape en cours depuis le ' + fmtDate(d.st[cur(d) - 1]) + "</div>" : "";
+  return '<div class="topbar"><h1>Suivi de votre marchandise</h1><span class="preview-tag">Vue client simulée</span><button class="btn" data-act="sout">Autre dossier</button><button class="btn" data-act="cquit">' + icon("arrow_back", "sm") + "Quitter la vue client</button></div>" +
+    '<div class="card"><div class="cl-head"><div><div class="muted small">Dossier ' + esc(d.id) + '</div><div class="cl-state">' + (isDone(d) ? "Marchandise livrée" : esc(stateOf(d))) + "</div>" + since + "</div>" + (isDone(d) ? '<span class="badge b-ok">Livré</span>' : m.length ? '<span class="badge b-soon">En attente de vos documents</span>' : '<span class="badge b-ok">En cours</span>') + "</div>" +
+    '<dl class="info" style="margin-bottom:24px">' + [["Conteneur", '<span class="mono">' + esc(fmtCont(d.cont)) + "</span>"], ["Navire", esc(d.navire)], ["Port", esc(d.port)], ["Marchandise", esc(d.march)]].map(x => "<div><dt>" + x[0] + "</dt><dd>" + x[1] + "</dd></div>").join("") + "</dl>" +
+    friseHTML(d, false, true) + (isDone(d) ? "" : '<p class="muted small" style="margin:20px 0 0">Prochaine étape : ' + esc(nextLbl(d)) + (lt > 0 ? "" : ", prévue " + (cur(d) === 0 ? "le " : "avant le ") + fmtDate(iso(dueOf(d)))) + "." + (m.length ? " Elle avance dès réception de vos documents." : "") + "</p>") + "</div>" +
+    '<div class="card" style="margin-top:16px"><div class="card-h"><h2>Documents à fournir</h2></div>' + (m.length ? m.map(k => '<div class="docrow"><div class="l"><b>' + esc(docLabel(k)) + '</b><span>Non reçu</span></div><div class="st"><button class="btn sm" data-act="csend" data-id="' + esc(d.id) + '" data-k="' + k + '">' + icon("add", "sm") + "Envoyer</button></div></div>").join("") : empty("check_circle", "Tous vos documents sont reçus")) + "</div>" +
+    (invLine ? '<p class="muted small" style="margin:16px 4px 0">' + invLine + "</p>" : "");
+}
+function suiviSubmit() {
+  const err = $("#sErr"), no = $("#sNo").value, code = $("#sCode").value.trim();
+  ui.sNo = no; ui.sCode = code;
+  lockLoad();
+  if (Date.now() < ui.sLock) { err.textContent = "Trop d'essais. Réessayez dans quelques secondes."; return; }
+  if (!key(no) || !/^\d{4}$/.test(code)) { err.textContent = "Saisissez le numéro et le code à 4 chiffres."; return; }
+  const k = key(no), d = S.dossiers.find(x => (key(x.id) === k || x.cont === k) && x.code === code);
+  if (!d) {
+    ui.sFail++;
+    if (ui.sFail >= 5) { ui.sLock = Date.now() + 30000; ui.sFail = 0; err.textContent = "Trop d'essais. Réessayez dans 30 secondes."; }
+    else err.textContent = "Numéro ou code incorrect.";
+    lockSave(); return;
+  }
+  ui.sFail = 0; lockSave(); ui.sRes = d.id; render();
+}
+
+/* ============ Modales ============ */
+let modalCb = null, modalOpener = null;
+function openModal(title, body, footer, cls) {
+  if (!$("#modalRoot .modal")) modalOpener = document.activeElement;
+  $("#modalRoot").innerHTML = '<div class="overlay" data-act="overlay"><div class="modal ' + (cls || "") + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="modal-h"><h2>' + esc(title) + '</h2><button class="x" data-act="closemodal" aria-label="Fermer">' + icon("close") + '</button></div><div class="modal-b">' + body + "</div>" + (footer ? '<div class="modal-f">' + footer + "</div>" : "") + "</div></div>";
+  const f = $("#modalRoot input:not([type=date]), #modalRoot select, #modalRoot button.primary"); if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+}
+function closeModal() {
+  const had = !!$("#modalRoot .modal"); $("#modalRoot").innerHTML = "";
+  if (had && modalOpener && document.contains(modalOpener)) { try { modalOpener.focus({ preventScroll: true }); } catch (e) { /* ignoré */ } }
+  modalOpener = null;
+}
+function confirmBox(msg, label, cb) {
+  modalCb = cb;
+  openModal("Confirmation", "<p>" + msg + "</p>", '<button class="btn text" data-act="closemodal">Annuler</button><button class="btn text danger" data-act="confirmok">' + label + "</button>", "narrow");
+}
+function toast(msg, kind) {
+  const t = document.createElement("div"); t.className = "toast " + (kind || ""); t.textContent = msg; $("#toasts").appendChild(t);
+  setTimeout(() => t.remove(), kind === "err" ? 5000 : 3200);
+}
+const field = (id, label, inner, full) => '<div class="field' + (full ? " full" : "") + '"><label for="' + id + '">' + label + "</label>" + inner + "</div>";
+const inputF = (id, label, val, extra, full) => field(id, label, '<input class="inp" id="' + id + '" value="' + esc(val) + '" ' + (extra || "") + ">", full);
+function fail(msg, id) { const e = $("#mErr"); if (e) e.textContent = msg; const x = id && $("#" + id); if (x) { x.classList.add("invalid"); try { x.focus(); } catch (er) {} } return false; }
+const clearInvalid = () => document.querySelectorAll("#modalRoot .invalid").forEach(x => x.classList.remove("invalid"));
+
+function newDossierModal() {
+  const t = iso(addDays(today0(), 7));
+  openModal("Nouveau dossier", '<div class="err" id="mErr" role="alert"></div><div class="form">' +
+    inputF("nCont", "N° de conteneur (ISO 6346)", "", 'placeholder="ABCU 123456 7" autocomplete="off"') + inputF("nBl", "Connaissement (BL)", "", 'maxlength="30" autocomplete="off"') +
+    inputF("nCli", "Client importateur", "", 'maxlength="80" list="cliList" autocomplete="off"') + '<datalist id="cliList">' + CLIENTS.map(c => '<option value="' + esc(c) + '">').join("") + "</datalist>" + inputF("nNav", "Navire", "", 'maxlength="60" autocomplete="off"') +
+    field("nPort", "Port", '<select class="inp" id="nPort">' + PORTS.map(p => "<option>" + p + "</option>").join("") + "</select>") +
+    field("nMar", "Marchandise", '<select class="inp" id="nMar">' + MARCH.map(m => "<option>" + esc(m[0]) + "</option>").join("") + "</select>") +
+    inputF("nArr", "Arrivée prévue", t, 'type="date"') + "</div>",
+    '<button class="btn text" data-act="closemodal">Annuler</button><button class="btn primary" data-act="savedos">Créer le dossier</button>');
+}
+function saveDossier() {
+  clearInvalid();
+  const v = id => $("#" + id).value.trim(), cont = key(v("nCont"));
+  if (!contOk(cont)) return fail(/^[A-Z]{3}[UJZ]\d{7}$/.test(cont) ? "Chiffre de contrôle incorrect : attendu " + isoCheck(cont.slice(0, 10)) + "." : "Format attendu : 4 lettres (la 4e est U, J ou Z) et 7 chiffres.", "nCont");
+  if (S.dossiers.some(d => d.cont === cont && !isDone(d))) return fail("Ce conteneur a déjà un dossier en cours.", "nCont");
+  if (!v("nBl")) return fail("Indiquez le connaissement.", "nBl");
+  if (!v("nCli")) return fail("Indiquez le client.", "nCli");
+  if (!v("nNav")) return fail("Indiquez le navire.", "nNav");
+  const arr = v("nArr"), lim = 730;
+  if (!dateOk(arr) || Math.abs((parseISO(arr) - today0()) / DAY) > lim) return fail("Date d'arrivée invalide.", "nArr");
+  const mar = v("nMar"), id = nextDosId();
+  S.seq.dos++;
+  S.dossiers.push({ id, cont, bl: v("nBl"), client: v("nCli"), navire: v("nNav"), port: v("nPort"), march: mar, arr, code: String(1000 + Math.floor(Math.random() * 9000)), st: new Array(7).fill(null), req: reqFor(mar), docs: {}, fees: { dro: 0, por: 0, man: 0, tra: 0, hon: 0 }, inv: null });
+  save(); closeModal(); toast("Dossier " + id + " créé.", "ok"); location.hash = "#/dossier/" + id;
+}
+function stageModal(id) {
+  const d = byId(id); if (!d || isDone(d)) return;
+  const c = cur(d), m = missing(d);
+  if (c === 1 && m.length) return toast("Documents manquants : " + m.map(docLabel).join(", ") + ".", "err");
+  const min = c ? d.st[c - 1] : "";
+  openModal(ST[c][1], '<div class="err" id="mErr" role="alert"></div><div class="form">' + inputF("sDate", "Date de l'étape", iso(today0()), 'type="date" ' + (min ? 'min="' + min + '" ' : "") + 'max="' + iso(today0()) + '"', true) + "</div>",
+    '<button class="btn text" data-act="closemodal">Annuler</button><button class="btn primary" data-act="savestage" data-id="' + esc(id) + '">Valider</button>', "narrow");
+}
+function saveStage(id) {
+  clearInvalid();
+  const d = byId(id), c = cur(d), v = $("#sDate").value;
+  if (!dateOk(v)) return fail("Indiquez une date.", "sDate");
+  if (v > iso(today0())) return fail("La date ne peut pas être dans le futur.", "sDate");
+  if (c > 0 && v < d.st[c - 1]) return fail("La date ne peut pas précéder l'étape précédente (" + fmtDate(d.st[c - 1]) + ").", "sDate");
+  d.st[c] = v; save(); closeModal(); toast("Étape enregistrée : " + ST[c][1] + ".", "ok"); render();
+}
+function addDocModal(id, k, fromClient) {
+  const d = byId(id); if (!d || d.docs[k]) return;
+  if (fromClient) { addDoc(id, k, DOCS[DK.indexOf(k)][2]); toast("Document envoyé (simulation).", "ok"); render(); return; }
+  openModal("Ajouter un document", '<div class="err" id="mErr" role="alert"></div><p class="muted small" style="margin-top:0">Simulation : aucun fichier n\'est lu ni envoyé.</p><div class="form">' + inputF("aFile", esc(docLabel(k)) + " — nom du fichier", DOCS[DK.indexOf(k)][2], 'maxlength="80" autocomplete="off"', true) + "</div>",
+    '<button class="btn text" data-act="closemodal">Annuler</button><button class="btn primary" data-act="savedoc" data-id="' + esc(id) + '" data-k="' + k + '">Ajouter</button>', "narrow");
+}
+function addDoc(id, k, f) { const d = byId(id); d.docs[k] = { d: iso(today0()), f }; save(); }
+function saveDoc(id, k) { clearInvalid(); const f = $("#aFile").value.trim(); if (!f) return fail("Indiquez un nom de fichier.", "aFile"); addDoc(id, k, f); closeModal(); toast("Document ajouté.", "ok"); render(); }
+function feesModal(id) {
+  const d = byId(id); if (!d || d.inv) return;
+  openModal("Frais du dossier", '<div class="err" id="mErr" role="alert"></div><p class="muted small" style="margin-top:0">Montants illustratifs en MRU, hors barème officiel.</p><div class="form">' + FEES.map(f => inputF("f_" + f[0], f[1], d.fees[f[0]], 'inputmode="numeric" autocomplete="off"')).join("") + "</div>",
+    '<button class="btn text" data-act="closemodal">Annuler</button><button class="btn primary" data-act="savefees" data-id="' + esc(id) + '">Enregistrer</button>');
+}
+function saveFees(id) {
+  clearInvalid(); const d = byId(id), out = {};
+  for (const f of FEES) { const raw = $("#f_" + f[0]).value.replace(/[\s ]/g, ""); if (!/^\d{1,9}$/.test(raw)) return fail("« " + f[1] + " » : entier positif attendu (9 chiffres au plus).", "f_" + f[0]); out[f[0]] = +raw; }
+  d.fees = out; save(); closeModal(); toast("Frais enregistrés.", "ok"); render();
+}
+function emitInvoice(id) {
+  const d = byId(id); if (!d || d.inv) return;
+  if (!canInvoice(d)) return toast("La facture s'émet à partir de l'étape « " + ST[INV_FROM - 1][1] + " ».", "err");
+  if (total(d) <= 0) return toast("Renseignez d'abord les frais du dossier.", "err");
+  const t = today0(), no = nextInvNo(); S.seq.inv++;
+  d.inv = { no, date: iso(t), due: iso(addDays(t, INV_DELAY)), paid: null, mode: "" };
+  save(); toast("Facture " + no + " émise.", "ok"); render(); invoiceModal(id);
+}
+function invoiceModal(id) { const d = byId(id); if (d && d.inv) openModal("Facture " + d.inv.no, invoiceHTML(d), '<button class="btn text" data-act="closemodal">Fermer</button><button class="btn primary" data-act="printinv" data-id="' + esc(id) + '">' + icon("print", "sm") + "Imprimer (A4)</button>"); }
+function receiptModal(id) { const d = byId(id); if (d && d.inv && d.inv.paid) openModal("Reçu", receiptHTML(d), '<button class="btn text" data-act="closemodal">Fermer</button><button class="btn primary" data-act="printrec" data-id="' + esc(id) + '">' + icon("print", "sm") + "Imprimer (A4)</button>"); }
+function paidModal(id) {
+  const d = byId(id); if (!d || !d.inv || d.inv.paid) return;
+  openModal("Encaisser " + d.inv.no, '<div class="err" id="mErr" role="alert"></div><div class="sumline"><span>Montant <b>' + fmtMRU(total(d)) + '</b></span></div><div class="form">' + inputF("pDate", "Date de paiement", iso(today0()), 'type="date" min="' + d.inv.date + '" max="' + iso(today0()) + '"') +
+    field("pMode", "Mode de paiement", '<select class="inp" id="pMode">' + PAYMODES.map(p => "<option>" + p + "</option>").join("") + "</select>") + "</div>",
+    '<button class="btn text" data-act="closemodal">Annuler</button><button class="btn primary" data-act="savepaid" data-id="' + esc(id) + '">Enregistrer</button>', "narrow");
+}
+function savePaid(id) {
+  clearInvalid(); const d = byId(id), v = $("#pDate").value;
+  if (!dateOk(v)) return fail("Indiquez une date.", "pDate");
+  if (v > iso(today0())) return fail("La date ne peut pas être dans le futur.", "pDate");
+  if (v < d.inv.date) return fail("La date ne peut pas précéder la facture (" + fmtDate(d.inv.date) + ").", "pDate");
+  d.inv.paid = v; d.inv.mode = $("#pMode").value; save(); closeModal(); toast("Paiement enregistré.", "ok"); render(); receiptModal(id);
+}
+function resetDemo() {
+  confirmBox("Effacer les modifications et régénérer les données de démo ?", "Réinitialiser", () => {
+    S = makeDemo(); save(); corrupt = false; ui.sRes = null; ui.sNo = ui.sCode = ""; closeModal(); toast("Données réinitialisées.", "ok"); render();
+  });
+}
+
+/* ============ Événements ============ */
+document.addEventListener("click", e => {
+  const seg = e.target.closest("[data-fseg]"); if (seg) { ui.fSt = seg.dataset.fseg; updateFactures(); return; }
+  const gt = e.target.closest("[data-go]");
+  if (gt) {
+    if (gt.dataset.stage !== undefined) { ui.dStage = gt.dataset.stage; ui.dSt = ""; ui.dQ = ""; ui.dPort = ""; }
+    else if (gt.dataset.go === "dossiers" && gt.classList.contains("kpi")) { const t = gt.querySelector(".l").textContent; ui.dStage = ""; ui.dSt = t === "En retard" ? "late" : t === "Documents manquants" ? "miss" : t === "Dossiers en cours" ? "act" : ""; }
+    else if (gt.dataset.go === "factures" && gt.classList.contains("kpi")) { const t = gt.querySelector(".l").textContent; ui.fSt = t === "Encaissé" ? "paid" : t === "Impayé" ? "unpaid" : ""; }
+    const h = "#/" + gt.dataset.go; if (location.hash === h) go(); else location.hash = h; return;
+  }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id;
+  if (a === "overlay") { if (e.target === b) closeModal(); return; }
+  switch (a) {
+    case "closemodal": closeModal(); break;
+    case "reset": resetDemo(); break;
+    case "hardreset": S = makeDemo(); save(); corrupt = false; toast("Données réinitialisées.", "ok"); render(); break;
+    case "confirmok": { const cb = modalCb; modalCb = null; closeModal(); if (cb) cb(); break; }
+    case "newdos": newDossierModal(); break;
+    case "savedos": saveDossier(); break;
+    case "stage": stageModal(id); break;
+    case "savestage": saveStage(id); break;
+    case "unstage": { const d = byId(id), c = cur(d); if (c) confirmBox("Annuler l'étape « " + esc(ST[c - 1][1]) + " » ?", "Annuler l'étape", () => { d.st[c - 1] = null; save(); toast("Étape annulée.", "ok"); render(); }); break; }
+    case "adddoc": addDocModal(id, b.dataset.k, false); break;
+    case "csend": addDocModal(id, b.dataset.k, true); break;
+    case "savedoc": saveDoc(id, b.dataset.k); break;
+    case "undoc": { const d = byId(id); delete d.docs[b.dataset.k]; save(); render(); break; }
+    case "fees": feesModal(id); break;
+    case "savefees": saveFees(id); break;
+    case "emit": emitInvoice(id); break;
+    case "invoice": invoiceModal(id); break;
+    case "printinv": printDoc(invoiceHTML(byId(id))); break;
+    case "receipt": receiptModal(id); break;
+    case "printrec": printDoc(receiptHTML(byId(id))); break;
+    case "paid": paidModal(id); break;
+    case "savepaid": savePaid(id); break;
+    case "asclient": { const d = byId(id); ui.sNo = d.id; ui.sCode = d.code; ui.sRes = d.id; ui.sFrom = d.id; location.hash = "#/suivi"; if (route === "suivi") render(); break; }
+    case "cquit": { const back = ui.sFrom && byId(ui.sFrom) ? "#/dossier/" + ui.sFrom : "#/dashboard"; ui.cl = false; ui.sRes = null; ui.sNo = ui.sCode = ""; ui.sFrom = ""; if (location.hash === back) go(); else location.hash = back; break; }
+    case "sout": ui.sRes = null; ui.sNo = ui.sCode = ""; ui.sFrom = ""; render(); break;
+  }
+});
+document.addEventListener("submit", e => { if (e.target.id === "sForm") { e.preventDefault(); suiviSubmit(); } });
+document.addEventListener("input", e => { if (e.target.id === "dQ") { ui.dQ = e.target.value; updateDossiers(); } });
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "dPort") { ui.dPort = t.value; updateDossiers(); }
+  else if (t.id === "dSt") { ui.dSt = t.value; updateDossiers(); }
+  else if (t.id === "dStage") { ui.dStage = t.value; updateDossiers(); }
+});
+document.addEventListener("keydown", e => {
+  const modal = $("#modalRoot .modal");
+  if (e.key === "Escape") closeModal();
+  else if (e.key === "Enter" && e.target.classList && e.target.classList.contains("kpi")) e.target.click();
+  else if (e.key === "Enter" && modal && e.target.closest && e.target.closest(".modal-b") && /^(INPUT|SELECT)$/.test(e.target.tagName)) {
+    const ok = $(".modal-f .btn.primary", modal); if (ok) { e.preventDefault(); ok.click(); }
+  } else if (e.key === "Tab" && modal) {
+    const f = [...modal.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),a[href]')].filter(x => x.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1], a = document.activeElement;
+    if (!modal.contains(a)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  }
+});
+window.addEventListener("hashchange", go);
+
+/* ============ Démarrage ============ */
+init();
+go();
+</script>
+</body>
+</html>
