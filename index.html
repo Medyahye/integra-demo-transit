@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f2328'/%3E%3Cpath d='M6 20h20l-3 5H9zM9 20v-6h14v6M14 14V9h4v5' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
 <title>Suivi des dossiers de transit – Démo Integra Solutions</title>
 <meta name="description" content="Démonstration d'une application de suivi des dossiers de dédouanement pour transitaires (Nouakchott, Nouadhibou), par Integra Solutions.">
 <style>
@@ -114,6 +115,7 @@ table.rt{width:100%;border-collapse:collapse}
 .rt tbody tr:hover{background:var(--hover)}
 .rt .pn{font-weight:500}
 .rt .ps{color:var(--muted);font-size:.82rem}
+.rt td,.rt .pn,.rt .ps{overflow-wrap:anywhere;min-width:0}
 .rt .acts{display:flex;gap:4px;justify-content:flex-end;flex-wrap:nowrap}
 .rt .acts .btn{white-space:nowrap}
 .rt .th-r,.rt td.right{text-align:right}
@@ -139,7 +141,7 @@ table.rt{width:100%;border-collapse:collapse}
 .al .ai.bad{color:var(--bad)}
 .al .ai.warn{color:#c26a00}
 .al .ai.mute{color:var(--muted)}
-.al .tx{flex:1;min-width:0}
+.al .tx{flex:1;min-width:0;overflow-wrap:anywhere}
 .al .tx b{display:block;font-weight:500;font-size:.92rem}
 .al .tx span{color:var(--muted);font-size:.82rem}
 
@@ -588,7 +590,7 @@ function loadState() {
   let raw = null;
   try { raw = localStorage.getItem(LS_KEY); } catch (e) { /* stockage indisponible */ }
   if (raw) {
-    try { const d = JSON.parse(raw); if (validState(d)) return d.anchor ? { st: "ok", d } : { st: "none" }; /* ancien jeu sans date de référence : régénéré */ } catch (e) { /* JSON invalide */ }
+    try { const d = JSON.parse(raw); if (validState(d)) return d.anchor && Math.abs(Math.round((today0() - parseISO(d.anchor)) / DAY)) <= 3650 ? { st: "ok", d } : { st: "none" }; /* date de référence absente ou à plus de 10 ans : jeu régénéré */ /* ancien jeu sans date de référence : régénéré */ } catch (e) { /* JSON invalide */ }
     return { st: "corrupt" };
   }
   return memFallback ? { st: "ok", d: memFallback } : { st: "none" };
@@ -636,15 +638,17 @@ function money() {
   S.dossiers.forEach(d => { if (!d.inv) return; const t = total(d); fact += t; if (d.inv.paid) enc += t; else if (invLate(d)) { lateAmt += t; lateN++; } });
   return { fact, enc, imp: fact - enc, lateAmt, lateN };
 }
-const nextInvNo = () => "F-" + new Date().getFullYear() + "-" + String(S.seq.inv).padStart(4, "0");
-const nextDosId = () => "TD-" + new Date().getFullYear() + "-" + String(S.seq.dos).padStart(3, "0");
+/* année du dernier numéro attribué (évite TD-2026-018 puis TD-2027-019 dans un même jeu) ; année du jour si aucun numéro */
+const seqYear = nos => { let best = -1, y = new Date().getFullYear(); nos.forEach(n => { const m = /^[A-Z]+-(\d{4})-(\d+)$/.exec(n || ""); if (m && +m[2] > best) { best = +m[2]; y = +m[1]; } }); return y; };
+const nextInvNo = () => "F-" + seqYear(S.dossiers.map(d => d.inv && d.inv.no)) + "-" + String(S.seq.inv).padStart(4, "0");
+const nextDosId = () => "TD-" + seqYear(S.dossiers.map(d => d.id)) + "-" + String(S.seq.dos).padStart(3, "0");
 
 /* ============ Navigation ============ */
 const ROUTES = [["dashboard", "Tableau de bord", "dashboard"], ["dossiers", "Dossiers", "inventory_2"], ["factures", "Facturation", "receipt_long"], ["suivi", "Suivi client", "pin"]];
 const LOCK_KEY = "integra.transit.demo.lock";
 const ui = { dQ: "", dPort: "", dSt: "", dStage: "", fSt: "", sNo: "", sCode: "", sRes: null, sFail: 0, sLock: 0, cl: false, sFrom: "" };
 /* essais erronés et blocage conservés au rechargement (démo : pas de vraie sécurité, voir README) */
-function lockLoad() { try { const o = JSON.parse(localStorage.getItem(LOCK_KEY) || "null"); if (o && Number.isFinite(o.f) && Number.isFinite(o.l)) { ui.sFail = Math.max(0, Math.min(5, o.f)); ui.sLock = o.l; } } catch (e) { /* ignoré */ } }
+function lockLoad() { try { const o = JSON.parse(localStorage.getItem(LOCK_KEY) || "null"); if (o && Number.isFinite(o.f) && Number.isFinite(o.l)) { ui.sFail = Math.max(0, Math.min(5, o.f)); ui.sLock = Math.min(o.l, Date.now() + 30000); } } catch (e) { /* ignoré */ } }
 function lockSave() { try { localStorage.setItem(LOCK_KEY, JSON.stringify({ f: ui.sFail, l: ui.sLock })); } catch (e) { /* ignoré */ } }
 let route = "dashboard", param = "";
 function navCounts() {
